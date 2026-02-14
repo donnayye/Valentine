@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>💘 One Question</title>
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --bg2:#1a0f2f;
+      --card:#0f172a;
+      --text:#e5e7eb;
+      --muted:#a1a1aa;
+      --yes:#22c55e;
+      --no:#ef4444;
+      --ring: rgba(255,255,255,.12);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% 10%, rgba(255,0,128,.18), transparent 60%),
+        radial-gradient(900px 500px at 80% 30%, rgba(34,197,94,.12), transparent 55%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+    .wrap{
+      width:min(760px, 92vw);
+      padding:24px;
+    }
+    .card{
+      position:relative;
+      border:1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      box-shadow: 0 20px 60px rgba(0,0,0,.45);
+      border-radius:24px;
+      padding:28px;
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      color: var(--muted);
+      font-size:13px;
+      letter-spacing:.2px;
+    }
+    h1{
+      margin:16px 0 8px;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height:1.05;
+      letter-spacing:-.5px;
+    }
+    p{
+      margin:0 0 22px;
+      color: var(--muted);
+      font-size: clamp(14px, 2vw, 16px);
+      line-height:1.5;
+    }
+    .stage{
+      position:relative;
+      margin-top:22px;
+      height: 170px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.15);
+      overflow:hidden;
+    }
+    .btnrow{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:16px;
+      padding:18px;
+    }
+    button{
+      appearance:none;
+      border:none;
+      padding:14px 18px;
+      border-radius:16px;
+      font-weight:700;
+      font-size:16px;
+      cursor:pointer;
+      color: #061014;
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+      transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+      outline:none;
+    }
+    button:focus-visible{
+      box-shadow: 0 0 0 6px var(--ring), 0 12px 30px rgba(0,0,0,.35);
+    }
+    #yesBtn{ background: linear-gradient(180deg, rgba(34,197,94,1), rgba(22,163,74,1)); }
+    #noBtn{ background: linear-gradient(180deg, rgba(239,68,68,1), rgba(220,38,38,1)); color:#140606; position:absolute; }
+    button:hover{ transform: translateY(-2px) scale(1.02); }
+    button:active{ transform: translateY(0px) scale(.99); }
+    .hint{
+      margin-top:14px;
+      font-size:12px;
+      color: rgba(255,255,255,.55);
+    }
+
+    /* celebration */
+    .overlay{
+      position:absolute;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:22px;
+      background: radial-gradient(700px 320px at 50% 40%, rgba(255,0,128,.22), rgba(0,0,0,.55));
+    }
+    .overlay.on{ display:flex; }
+    .overlay .msg{
+      max-width: 520px;
+      padding:22px 18px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.28);
+      backdrop-filter: blur(8px);
+    }
+    .overlay h2{
+      margin:0 0 8px;
+      font-size: clamp(26px, 3.5vw, 38px);
+      letter-spacing:-.4px;
+    }
+    .overlay .sub{
+      margin:0;
+      color: rgba(255,255,255,.75);
+    }
+    .small{
+      margin-top:14px;
+      font-size:12px;
+      color: rgba(255,255,255,.65);
+    }
+    .linkbtn{
+      margin-top:14px;
+      background: rgba(255,255,255,.12);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow:none;
+    }
+
+    /* floating hearts */
+    .heart{
+      position:absolute;
+      width:16px; height:16px;
+      transform: rotate(45deg);
+      background: rgba(255,0,128,.85);
+      border-radius: 4px;
+      animation: floatUp 1.6s ease-in forwards;
+      filter: drop-shadow(0 10px 14px rgba(0,0,0,.35));
+      opacity:.95;
+    }
+    .heart:before, .heart:after{
+      content:"";
+      position:absolute;
+      width:16px; height:16px;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .heart:before{ left:-8px; top:0; }
+    .heart:after{ left:0; top:-8px; }
+
+    @keyframes floatUp{
+      0%{ transform: translateY(20px) rotate(45deg) scale(.9); opacity:0; }
+      10%{ opacity:1; }
+      100%{ transform: translateY(-260px) rotate(45deg) scale(1.3); opacity:0; }
+    }
+
+    /* mobile-ish spacing */
+    @media (max-width:520px){
+      .stage{ height:190px; }
+      button{ width: 140px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="badge">💌 a tiny website question</div>
+      <h1 id="title">Will you be my Valentine?</h1>
+      <p id="subtitle">No pressure. Just vibes. (But choose wisely 😌)</p>
+
+      <div class="stage" id="stage" aria-label="Answer area">
+        <div class="btnrow" id="btnrow">
+          <button id="yesBtn" type="button">Yes 💘</button>
+          <button id="noBtn" type="button" aria-label="No">No 🙃</button>
+        </div>
+
+        <div class="overlay" id="overlay" role="dialog" aria-live="polite">
+          <div class="msg">
+            <h2>YAY!! 💞</h2>
+            <p class="sub" id="successLine">I’m taking you on the cutest date.</p>
+            <button class="linkbtn" id="resetBtn" type="button">Replay</button>
+            <div class="small">Screenshot this as proof 😄</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hint" id="hint">Tip: if “No” is being difficult… that’s intentional.</div>
+    </div>
+  </div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+  const overlay = document.getElementById('overlay');
+  const resetBtn = document.getElementById('resetBtn');
+  const title = document.getElementById('title');
+  const subtitle = document.getElementById('subtitle');
+  const hint = document.getElementById('hint');
+  const successLine = document.getElementById('successLine');
+
+  // Customize these:
+  const CUSTOM = {
+    name: "", // e.g. "Sofia"
+    success: "Okay, it’s official. Date night soon? 🍓✨",
+    dodgesBeforeGiveUp: 6,
+  };
+
+  if (CUSTOM.name) {
+    title.textContent = `Will you be my Valentine, ${CUSTOM.name}?`;
+  }
+  successLine.textContent = CUSTOM.success;
+
+  // Position the "No" button within the stage.
+  let dodgeCount = 0;
+
+  function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+  function placeNoButton(x, y){
+    const s = stage.getBoundingClientRect();
+    const b = noBtn.getBoundingClientRect();
+
+    // Convert page coords to stage-local coords and clamp to stage
+    const left = clamp(x - s.left - b.width/2, 10, s.width - b.width - 10);
+    const top  = clamp(y - s.top  - b.height/2, 10, s.height - b.height - 10);
+
+    noBtn.style.left = left + "px";
+    noBtn.style.top  = top  + "px";
+  }
+
+  function randomPlaceNo(){
+    const s = stage.getBoundingClientRect();
+    const b = noBtn.getBoundingClientRect();
+    const left = Math.random() * (s.width - b.width - 20) + 10;
+    const top  = Math.random() * (s.height - b.height - 20) + 10;
+    noBtn.style.left = left + "px";
+    noBtn.style.top  = top  + "px";
+  }
+
+  // Initial placement (so it isn't centered on top of Yes)
+  setTimeout(() => {
+    const s = stage.getBoundingClientRect();
+    noBtn.style.left = (s.width/2 + 110) + "px";
+    noBtn.style.top  = (s.height/2 - 24) + "px";
+  }, 0);
+
+  function makeHearts(count=18){
+    const s = stage.getBoundingClientRect();
+    for (let i=0;i<count;i++){
+      const h = document.createElement('div');
+      h.className = 'heart';
+      const x = Math.random() * (s.width - 20) + 10;
+      const delay = Math.random() * 0.35;
+      const size = 10 + Math.random() * 14;
+      h.style.left = x + "px";
+      h.style.bottom = (10 + Math.random()*10) + "px";
+      h.style.animationDelay = delay + "s";
+      h.style.width = size + "px";
+      h.style.height = size + "px";
+      stage.appendChild(h);
+      setTimeout(() => h.remove(), 2000);
+    }
+  }
+
+  function accept(){
+    overlay.classList.add('on');
+    subtitle.textContent = "You made the correct choice 😌";
+    hint.textContent = "Confirmed. See you soon 💘";
+    makeHearts(28);
+    // keep a little heart fountain
+    const t = setInterval(() => makeHearts(10), 500);
+    overlay.dataset.timer = t;
+  }
+
+  function reset(){
+    overlay.classList.remove('on');
+    subtitle.textContent = "No pressure. Just vibes. (But choose wisely 😌)";
+    hint.textContent = "Tip: if “No” is being difficult… that’s intentional.";
+    dodgeCount = 0;
+    const t = overlay.dataset.timer;
+    if (t) clearInterval(Number(t));
+    overlay.dataset.timer = "";
+    randomPlaceNo();
+  }
+
+  yesBtn.addEventListener('click', accept);
+
+  // Dodge logic: move away when hovered / tapped
+  function dodge(ev){
+    if (overlay.classList.contains('on')) return;
+
+    dodgeCount++;
+    if (dodgeCount > CUSTOM.dodgesBeforeGiveUp){
+      // optional: after enough dodges, change "No" to "Okay fine"
+      noBtn.textContent = "Okay fine 😅";
+      noBtn.style.opacity = "0.95";
+      noBtn.onclick = accept;
+      hint.textContent = "Alright… you broke the system 😂";
+      return;
+    }
+
+    const s = stage.getBoundingClientRect();
+    const b = noBtn.getBoundingClientRect();
+
+    // choose a new spot away from current pointer
+    const px = (ev.touches && ev.touches[0]) ? ev.touches[0].clientX : ev.clientX;
+    const py = (ev.touches && ev.touches[0]) ? ev.touches[0].clientY : ev.clientY;
+
+    // new random point, biased away from pointer
+    let nx = Math.random() * s.width + s.left;
+    let ny = Math.random() * s.height + s.top;
+
+    const dx = nx - px, dy = ny - py;
+    const dist = Math.hypot(dx, dy) || 1;
+    const push = 140; // push away distance
+    nx = nx + (dx/dist) * push;
+    ny = ny + (dy/dist) * push;
+
+    // place within stage
+    placeNoButton(nx, ny);
+
+    // playful text
+    const phrases = ["No 🙃", "Nope 😏", "Nice try 😌", "Uh-uh 😭", "Not today 😂", "Stoppp 😳"];
+    noBtn.textContent = phrases[Math.min(dodgeCount-1, phrases.length-1)];
+  }
+
+  noBtn.addEventListener('mouseenter', dodge);
+  noBtn.addEventListener('touchstart', dodge, {passive:true});
+
+  resetBtn.addEventListener('click', reset);
+
+  // Accessibility: if user uses keyboard to focus No, don't punish them
+  noBtn.addEventListener('focus', () => {
+    noBtn.textContent = "No 🙃";
+    noBtn.style.left = "";
+    noBtn.style.top = "";
+    noBtn.style.position = "static";
+  });
+</script>
+</body>
+</html>
